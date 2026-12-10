@@ -51,4 +51,25 @@ constexpr size_t ARRAY_GROWTH_FACTOR = 2;
         array->capacity = new_capacity;                                                            \
                                                                                                    \
         return true;                                                                               \
+    }                                                                                              \
+                                                                                                   \
+    static inline bool _ARRAY_FUNC(FUNC_PREFIX, push)(ARRAY_NAME * array, ARRAY_TYPE value) {      \
+        if (array == nullptr) return false;                                                        \
+                                                                                                   \
+        if (array->length == array->capacity) {                                                    \
+            if (!_ARRAY_FUNC(FUNC_PREFIX, grow)(array)) return false;                              \
+        }                                                                                          \
+                                                                                                   \
+        array->data[array->length++] = value;                                                      \
+                                                                                                   \
+        return true;                                                                               \
+    }                                                                                              \
+                                                                                                   \
+    static inline bool _ARRAY_FUNC(FUNC_PREFIX, pop)(ARRAY_NAME * array, ARRAY_TYPE * out) {       \
+        if (array == nullptr || out == nullptr || array->length == 0) return false;                \
+                                                                                                   \
+        *out = array->data[array->length - 1];                                                     \
+        array->length--;                                                                           \
+                                                                                                   \
+        return true;                                                                               \
     }

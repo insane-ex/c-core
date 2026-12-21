@@ -66,4 +66,26 @@
         (da)->count--;                                                                                                 \
     } while (0)
 
+#define da_insert(da, index, item)                                                                                     \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
+                                                                                                                       \
+        size_t _index = (size_t)(index);                                                                               \
+                                                                                                                       \
+        assert(_index >= 0 && _index <= (da)->count);                                                                  \
+                                                                                                                       \
+        if ((da)->count >= (da)->capacity) {                                                                           \
+            _da_grow((da));                                                                                            \
+        }                                                                                                              \
+                                                                                                                       \
+        size_t _elements_to_move = (da)->count - _index;                                                               \
+                                                                                                                       \
+        if (_elements_to_move > 0) {                                                                                   \
+            memmove(&(da)->items[_index + 1], &(da)->items[_index], _elements_to_move * sizeof(*(da)->items));         \
+        }                                                                                                              \
+                                                                                                                       \
+        (da)->items[_index] = (item);                                                                                  \
+        (da)->count++;                                                                                                 \
+    } while (0)
+
 #endif

@@ -36,14 +36,16 @@
     } while (0)
 
 #define da_free(da)                                                                                                    \
-    assert((da) != NULL);                                                                                              \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
                                                                                                                        \
-    if ((da)->items != NULL) {                                                                                         \
-        free((da)->items);                                                                                             \
+        if ((da)->items != NULL) {                                                                                     \
+            free((da)->items);                                                                                         \
                                                                                                                        \
-        (da)->items = NULL;                                                                                            \
-        (da)->capacity = 0;                                                                                            \
-        (da)->count = 0;                                                                                               \
-    }
+            (da)->items = NULL;                                                                                        \
+            (da)->capacity = 0;                                                                                        \
+            (da)->count = 0;                                                                                           \
+        }                                                                                                              \
+    } while (0)
 
 #endif

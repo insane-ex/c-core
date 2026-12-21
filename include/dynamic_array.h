@@ -1,0 +1,49 @@
+#ifndef DYNAMIC_ARRAY_H
+#define DYNAMIC_ARRAY_H
+
+#include <assert.h>
+#include <stdlib.h>
+#include <stddef.h>
+
+#define DA_INITIAL_CAPACITY 8
+#define DA_GROWTH_FACTOR 2
+
+#define _da_grow(da)                                                                                                   \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
+                                                                                                                       \
+        size_t _new_capacity = (da)->capacity == 0 ? DA_INITIAL_CAPACITY : (da)->capacity * DA_GROWTH_FACTOR;          \
+                                                                                                                       \
+        void *_new_items = realloc((da)->items, _new_capacity * sizeof(*(da)->items));                                 \
+                                                                                                                       \
+        if (_new_items == NULL) {                                                                                      \
+            abort();                                                                                                   \
+        }                                                                                                              \
+                                                                                                                       \
+        (da)->items = _new_items;                                                                                      \
+        (da)->capacity = _new_capacity;                                                                                \
+    } while (0)
+
+#define da_append(da, item)                                                                                            \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
+                                                                                                                       \
+        if ((da)->count >= (da)->capacity) {                                                                           \
+            _da_grow((da));                                                                                            \
+        }                                                                                                              \
+                                                                                                                       \
+        (da)->items[(da)->count++] = (item);                                                                           \
+    } while (0)
+
+#define da_free(da)                                                                                                    \
+    assert((da) != NULL);                                                                                              \
+                                                                                                                       \
+    if ((da)->items != NULL) {                                                                                         \
+        free((da)->items);                                                                                             \
+                                                                                                                       \
+        (da)->items = NULL;                                                                                            \
+        (da)->capacity = 0;                                                                                            \
+        (da)->count = 0;                                                                                               \
+    }
+
+#endif

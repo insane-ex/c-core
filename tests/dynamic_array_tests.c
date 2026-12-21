@@ -39,6 +39,39 @@ static void test_da_growth(void) {
     da_free(&numbers);
 }
 
+static void test_da_remove_single_item(void) {
+    IntArray numbers = {0};
+
+    da_append(&numbers, 1);
+    da_append(&numbers, 2);
+    da_remove(&numbers, 0);
+
+    assert(numbers.items[0] == 2);
+    assert(numbers.capacity == 8);
+    assert(numbers.count == 1);
+
+    da_free(&numbers);
+}
+
+static void test_da_remove_many_items(void) {
+    IntArray numbers = {0};
+
+    for (size_t i = 0; i < 5; i++) {
+        da_append(&numbers, i + 1);
+    }
+
+    da_remove(&numbers, 0);
+    da_remove(&numbers, numbers.count - 1);
+    da_remove(&numbers, 1);
+
+    assert(numbers.items[0] == 2);
+    assert(numbers.items[1] == 4);
+    assert(numbers.capacity == 8);
+    assert(numbers.count == 2);
+
+    da_free(&numbers);
+}
+
 static void test_da_free(void) {
     IntArray numbers = {0};
 
@@ -54,6 +87,8 @@ int main(void) {
     test_da_append();
     test_da_growth();
     test_da_free();
+    test_da_remove_single_item();
+    test_da_remove_many_items();
 
     printf("[DEBUG] All tests passed!\n");
 

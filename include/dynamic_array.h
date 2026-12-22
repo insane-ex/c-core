@@ -9,19 +9,34 @@
 #define DA_INITIAL_CAPACITY 8
 #define DA_GROWTH_FACTOR 2
 
-#define DA_GROW_IMPL(da)                                                                                               \
+#define DA_GROW_IMPL(da, expected_capacity)                                                                            \
     do {                                                                                                               \
         assert((da) != NULL);                                                                                          \
                                                                                                                        \
-        size_t da_new_capacity_ = (da)->capacity == 0 ? DA_INITIAL_CAPACITY : (da)->capacity * DA_GROWTH_FACTOR;       \
-        void *da_new_items_ = realloc((da)->items, da_new_capacity_ * sizeof(*(da)->items));                           \
+        if ((expected_capacity) > (da)->capacity) {                                                                    \
+            size_t da_new_capacity_ = (da)->capacity == 0 ? DA_INITIAL_CAPACITY : (da)->capacity;                      \
                                                                                                                        \
-        if (da_new_items_ == NULL) {                                                                                   \
-            abort();                                                                                                   \
+            while ((expected_capacity) > da_new_capacity_) {                                                           \
+                if (da_new_capacity_ > (SIZE_MAX / DA_GROWTH_FACTOR)) {                                                \
+                    abort();                                                                                           \
+                }                                                                                                      \
+                                                                                                                       \
+                da_new_capacity_ *= DA_GROWTH_FACTOR;                                                                  \
+            }                                                                                                          \
+                                                                                                                       \
+            if (da_new_capacity_ > (SIZE_MAX / sizeof(*(da)->items))) {                                                \
+                abort();                                                                                               \
+            }                                                                                                          \
+                                                                                                                       \
+            void *da_items_ = realloc((da)->items, da_new_capacity_ * sizeof(*(da)->items));                           \
+                                                                                                                       \
+            if (da_items_ == NULL) {                                                                                   \
+                abort();                                                                                               \
+            }                                                                                                          \
+                                                                                                                       \
+            (da)->items = da_items_;                                                                                   \
+            (da)->capacity = da_new_capacity_;                                                                         \
         }                                                                                                              \
-                                                                                                                       \
-        (da)->items = da_new_items_;                                                                                   \
-        (da)->capacity = da_new_capacity_;                                                                             \
     } while (0)
 
 #define DA_APPEND(da, item)                                                                                            \
@@ -29,7 +44,7 @@
         assert((da) != NULL);                                                                                          \
                                                                                                                        \
         if ((da)->count >= (da)->capacity) {                                                                           \
-            DA_GROW_IMPL((da));                                                                                        \
+            DA_GROW_IMPL((da), (da)->count + 1);                                                                       \
         }                                                                                                              \
                                                                                                                        \
         (da)->items[(da)->count++] = (item);                                                                           \
@@ -67,7 +82,7 @@
         assert((index) <= (da)->count);                                                                                \
                                                                                                                        \
         if ((da)->count >= (da)->capacity) {                                                                           \
-            DA_GROW_IMPL((da));                                                                                        \
+            DA_GROW_IMPL((da), (da)->count + 1);                                                                       \
         }                                                                                                              \
                                                                                                                        \
         size_t da_elements_to_move_ = (da)->count - (index);                                                           \

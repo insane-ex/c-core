@@ -95,4 +95,13 @@
         (da)->count++;                                                                                                 \
     } while (0)
 
+#define DA_RESERVE(da, expected_capacity)                                                                              \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
+                                                                                                                       \
+        if ((expected_capacity) > (da)->capacity) {                                                                    \
+            DA_GROW_IMPL((da), (expected_capacity));                                                                   \
+        }                                                                                                              \
+    } while (0)
+
 #endif

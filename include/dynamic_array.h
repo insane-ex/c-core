@@ -104,4 +104,18 @@
         }                                                                                                              \
     } while (0)
 
+#define DA_APPEND_MANY(da, items, items_count)                                                                         \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
+        assert((items) != NULL && (items_count) > 0);                                                                  \
+                                                                                                                       \
+        if ((da)->count + (items_count) > (da)->capacity) {                                                            \
+            DA_RESERVE((da), (da)->count + (items_count));                                                             \
+        }                                                                                                              \
+                                                                                                                       \
+        memcpy((da)->items + (da)->count, (items), (items_count) * sizeof(*(items)));                                  \
+                                                                                                                       \
+        (da)->count += (items_count);                                                                                  \
+    } while (0)
+
 #endif

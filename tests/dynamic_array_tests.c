@@ -13,20 +13,20 @@ typedef struct IntArray {
 static void test_da_append(void) {
     IntArray numbers = {0};
 
-    da_append(&numbers, 1);
+    DA_APPEND(&numbers, 1);
 
     assert(numbers.items[0] == 1);
     assert(numbers.capacity == 8);
     assert(numbers.count == 1);
 
-    da_free(&numbers);
+    DA_FREE(&numbers);
 }
 
 static void test_da_growth(void) {
     IntArray numbers = {0};
 
     for (size_t i = 0; i < 9; i++) {
-        da_append(&numbers, i + 1);
+        DA_APPEND(&numbers, i + 1);
     }
 
     for (size_t i = 0; i < 9; i++) {
@@ -36,47 +36,47 @@ static void test_da_growth(void) {
     assert(numbers.capacity == 16);
     assert(numbers.count == 9);
 
-    da_free(&numbers);
+    DA_FREE(&numbers);
 }
 
 static void test_da_remove_single_item(void) {
     IntArray numbers = {0};
 
-    da_append(&numbers, 1);
-    da_append(&numbers, 2);
-    da_remove(&numbers, 0);
+    DA_APPEND(&numbers, 1);
+    DA_APPEND(&numbers, 2);
+    DA_REMOVE(&numbers, 0);
 
     assert(numbers.items[0] == 2);
     assert(numbers.capacity == 8);
     assert(numbers.count == 1);
 
-    da_free(&numbers);
+    DA_FREE(&numbers);
 }
 
 static void test_da_remove_many_items(void) {
     IntArray numbers = {0};
 
     for (size_t i = 0; i < 5; i++) {
-        da_append(&numbers, i + 1);
+        DA_APPEND(&numbers, i + 1);
     }
 
-    da_remove(&numbers, 0);
-    da_remove(&numbers, numbers.count - 1);
-    da_remove(&numbers, 1);
+    DA_REMOVE(&numbers, 0);
+    DA_REMOVE(&numbers, numbers.count - 1);
+    DA_REMOVE(&numbers, 1);
 
     assert(numbers.items[0] == 2);
     assert(numbers.items[1] == 4);
     assert(numbers.capacity == 8);
     assert(numbers.count == 2);
 
-    da_free(&numbers);
+    DA_FREE(&numbers);
 }
 
 static void test_da_free(void) {
     IntArray numbers = {0};
 
-    da_append(&numbers, 1);
-    da_free(&numbers);
+    DA_APPEND(&numbers, 1);
+    DA_FREE(&numbers);
 
     assert(numbers.items == NULL);
     assert(numbers.capacity == 0);
@@ -86,27 +86,27 @@ static void test_da_free(void) {
 static void test_da_insert_single_item(void) {
     IntArray numbers = {0};
 
-    da_append(&numbers, 1);
-    da_insert(&numbers, 0, 2);
+    DA_APPEND(&numbers, 1);
+    DA_INSERT(&numbers, 0, 2);
 
     assert(numbers.items[0] == 2);
     assert(numbers.items[1] == 1);
     assert(numbers.capacity == 8);
     assert(numbers.count == 2);
 
-    da_free(&numbers);
+    DA_FREE(&numbers);
 }
 
 static void test_da_insert_many_items(void) {
     IntArray numbers = {0};
 
     for (size_t i = 0; i < 5; i++) {
-        da_insert(&numbers, i, i);
+        DA_INSERT(&numbers, i, i);
     }
 
     for (size_t i = 0; i < 5; i++) {
         if (i % 2 == 1) {
-            da_insert(&numbers, i, i + 1);
+            DA_INSERT(&numbers, i, i + 1);
         }
     }
 
@@ -119,7 +119,7 @@ static void test_da_insert_many_items(void) {
         assert(numbers.items[i] == expected[i]);
     }
 
-    da_free(&numbers);
+    DA_FREE(&numbers);
 }
 
 int main(void) {

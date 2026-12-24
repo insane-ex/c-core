@@ -174,6 +174,30 @@ static void test_da_swap_remove(void) {
     DA_FREE(&numbers);
 }
 
+static void test_da_foreach(void) {
+    IntArray numbers = {0};
+    int items[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    size_t items_count = sizeof(items) / sizeof(items[0]);
+
+    DA_APPEND_MANY(&numbers, items, items_count);
+
+    int sum = 0;
+
+    DA_FOREACH(&numbers, int, item) {
+        sum += *item;
+        *item *= 2;
+    }
+
+    assert(sum == 55);
+    assert(numbers.count == items_count);
+
+    for (size_t i = 0; i < numbers.count; i++) {
+        assert(numbers.items[i] == items[i] * 2);
+    }
+
+    DA_FREE(&numbers);
+}
+
 int main(void) {
     test_da_append();
     test_da_growth();
@@ -185,6 +209,7 @@ int main(void) {
     test_da_reserve();
     test_da_append_many();
     test_da_swap_remove();
+    test_da_foreach();
 
     printf("[DEBUG] All 'dynamic_array.h' tests passed!\n");
 

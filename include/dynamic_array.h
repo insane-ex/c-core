@@ -127,4 +127,6 @@
         (da)->count--;                                                                                                 \
     } while (0)
 
+#define DA_FOREACH(da, type, item) for (type *item = (da)->items; item < (da)->items + (da)->count; ++item)
+
 #endif

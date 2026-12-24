@@ -155,6 +155,25 @@ static void test_da_append_many(void) {
     DA_FREE(&numbers);
 }
 
+static void test_da_swap_remove(void) {
+    IntArray numbers = {0};
+    int items[] = {1, 2, 3, 4, 5};
+
+    DA_APPEND_MANY(&numbers, items, sizeof(items) / sizeof(items[0]));
+    DA_SWAP_REMOVE(&numbers, 1);
+
+    int expected[] = {1, 5, 3, 4};
+
+    for (size_t i = 0; i < numbers.count; i++) {
+        assert(numbers.items[i] == expected[i]);
+    }
+
+    assert(numbers.capacity == 8);
+    assert(numbers.count == 4);
+
+    DA_FREE(&numbers);
+}
+
 int main(void) {
     test_da_append();
     test_da_growth();
@@ -165,6 +184,7 @@ int main(void) {
     test_da_insert_many_items();
     test_da_reserve();
     test_da_append_many();
+    test_da_swap_remove();
 
     printf("[DEBUG] All 'dynamic_array.h' tests passed!\n");
 

@@ -118,4 +118,13 @@
         (da)->count += (items_count);                                                                                  \
     } while (0)
 
+#define DA_SWAP_REMOVE(da, index)                                                                                      \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
+        assert((index) >= 0 && (index) < (da)->count);                                                                 \
+                                                                                                                       \
+        (da)->items[(index)] = (da)->items[(da)->count - 1];                                                           \
+        (da)->count--;                                                                                                 \
+    } while (0)
+
 #endif

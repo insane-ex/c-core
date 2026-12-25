@@ -1,17 +1,32 @@
 #ifndef DYNAMIC_ARRAY_H
 #define DYNAMIC_ARRAY_H
 
-#include <assert.h>
+#ifndef DA_REALLOC
 #include <stdlib.h>
-#include <stddef.h>
+#define DA_REALLOC realloc
+#endif
+
+#ifndef DA_DEALLOC
+#include <stdlib.h>
+#define DA_DEALLOC free
+#endif
+
+#ifndef DA_ASSERT
+#include <assert.h>
+#define DA_ASSERT assert
+#endif
+
 #include <string.h>
 
+#ifndef DA_INITIAL_CAPACITY
 #define DA_INITIAL_CAPACITY 8
+#endif
+
 #define DA_GROWTH_FACTOR 2
 
 #define DA_GROW_IMPL(da, expected_capacity)                                                                            \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
+        DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
         if ((expected_capacity) > (da)->capacity) {                                                                    \
             size_t da_new_capacity_ = (da)->capacity == 0 ? DA_INITIAL_CAPACITY : (da)->capacity;                      \
@@ -28,7 +43,7 @@
                 abort();                                                                                               \
             }                                                                                                          \
                                                                                                                        \
-            void *da_items_ = realloc((da)->items, da_new_capacity_ * sizeof(*(da)->items));                           \
+            void *da_items_ = DA_REALLOC((da)->items, da_new_capacity_ * sizeof(*(da)->items));                        \
                                                                                                                        \
             if (da_items_ == NULL) {                                                                                   \
                 abort();                                                                                               \
@@ -41,7 +56,7 @@
 
 #define DA_APPEND(da, item)                                                                                            \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
+        DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
         if ((da)->count >= (da)->capacity) {                                                                           \
             DA_GROW_IMPL((da), (da)->count + 1);                                                                       \
@@ -52,10 +67,10 @@
 
 #define DA_FREE(da)                                                                                                    \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
+        DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
         if ((da)->items != NULL) {                                                                                     \
-            free((da)->items);                                                                                         \
+            DA_DEALLOC((da)->items);                                                                                   \
             (da)->items = NULL;                                                                                        \
             (da)->capacity = 0;                                                                                        \
             (da)->count = 0;                                                                                           \
@@ -64,8 +79,8 @@
 
 #define DA_REMOVE(da, index)                                                                                           \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
-        assert((index) < (da)->count);                                                                                 \
+        DA_ASSERT((da) != NULL);                                                                                       \
+        DA_ASSERT((index) < (da)->count);                                                                              \
                                                                                                                        \
         size_t da_elements_to_move_ = (da)->count - (index) - 1;                                                       \
                                                                                                                        \
@@ -78,8 +93,8 @@
 
 #define DA_INSERT(da, index, item)                                                                                     \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
-        assert((index) <= (da)->count);                                                                                \
+        DA_ASSERT((da) != NULL);                                                                                       \
+        DA_ASSERT((index) <= (da)->count);                                                                             \
                                                                                                                        \
         if ((da)->count >= (da)->capacity) {                                                                           \
             DA_GROW_IMPL((da), (da)->count + 1);                                                                       \
@@ -97,7 +112,7 @@
 
 #define DA_RESERVE(da, expected_capacity)                                                                              \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
+        DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
         if ((expected_capacity) > (da)->capacity) {                                                                    \
             DA_GROW_IMPL((da), (expected_capacity));                                                                   \
@@ -106,8 +121,8 @@
 
 #define DA_APPEND_MANY(da, items, items_count)                                                                         \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
-        assert((items) != NULL && (items_count) > 0);                                                                  \
+        DA_ASSERT((da) != NULL);                                                                                       \
+        DA_ASSERT((items) != NULL && (items_count) > 0);                                                               \
                                                                                                                        \
         if ((da)->count + (items_count) > (da)->capacity) {                                                            \
             DA_RESERVE((da), (da)->count + (items_count));                                                             \
@@ -120,8 +135,8 @@
 
 #define DA_SWAP_REMOVE(da, index)                                                                                      \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
-        assert((index) >= 0 && (index) < (da)->count);                                                                 \
+        DA_ASSERT((da) != NULL);                                                                                       \
+        DA_ASSERT((index) >= 0 && (index) < (da)->count);                                                              \
                                                                                                                        \
         (da)->items[(index)] = (da)->items[(da)->count - 1];                                                           \
         (da)->count--;                                                                                                 \
@@ -131,9 +146,9 @@
 
 #define DA_SHRINK_TO_FIT(da)                                                                                           \
     do {                                                                                                               \
-        assert((da) != NULL);                                                                                          \
+        DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
-        void *da_new_items_ = realloc((da)->items, (da)->count * sizeof(*(da)->items));                                \
+        void *da_new_items_ = DA_REALLOC((da)->items, (da)->count * sizeof(*(da)->items));                             \
                                                                                                                        \
         if (da_new_items_ == NULL) {                                                                                   \
             abort();                                                                                                   \

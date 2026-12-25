@@ -67,14 +67,18 @@
     do {                                                                                                               \
         DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
-        void *da_new_items_ = DA_REALLOC((da)->items, (da)->count * sizeof(*(da)->items));                             \
+        if ((da)->count == 0) {                                                                                        \
+            DA_FREE((da));                                                                                             \
+        } else if ((da)->count < (da)->capacity) {                                                                     \
+            void *da_new_items_ = DA_REALLOC((da)->items, (da)->count * sizeof(*(da)->items));                         \
                                                                                                                        \
-        if (da_new_items_ == NULL) {                                                                                   \
-            abort();                                                                                                   \
+            if (da_new_items_ == NULL) {                                                                               \
+                abort();                                                                                               \
+            }                                                                                                          \
+                                                                                                                       \
+            (da)->items = da_new_items_;                                                                               \
+            (da)->capacity = (da)->count;                                                                              \
         }                                                                                                              \
-                                                                                                                       \
-        (da)->items = da_new_items_;                                                                                   \
-        (da)->capacity = (da)->count;                                                                                  \
     } while (0)
 
 #define DA_FREE(da)                                                                                                    \

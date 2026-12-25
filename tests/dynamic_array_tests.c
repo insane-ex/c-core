@@ -198,6 +198,21 @@ static void test_da_foreach(void) {
     DA_FREE(&numbers);
 }
 
+static void test_da_shrink_to_fit(void) {
+    IntArray numbers = {0};
+    int items[] = {1, 2, 3, 4, 5};
+    size_t items_count = sizeof(items) / sizeof(items[0]);
+
+    DA_APPEND_MANY(&numbers, items, items_count);
+    DA_REMOVE(&numbers, numbers.count - 1);
+    DA_SHRINK_TO_FIT(&numbers);
+
+    assert(numbers.count == 4);
+    assert(numbers.capacity == 4);
+
+    DA_FREE(&numbers);
+}
+
 int main(void) {
     test_da_append();
     test_da_growth();
@@ -210,6 +225,7 @@ int main(void) {
     test_da_append_many();
     test_da_swap_remove();
     test_da_foreach();
+    test_da_shrink_to_fit();
 
     printf("[DEBUG] All 'dynamic_array.h' tests passed!\n");
 

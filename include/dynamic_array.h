@@ -129,4 +129,18 @@
 
 #define DA_FOREACH(da, type, item) for (type *item = (da)->items; item < (da)->items + (da)->count; ++item)
 
+#define DA_SHRINK_TO_FIT(da)                                                                                           \
+    do {                                                                                                               \
+        assert((da) != NULL);                                                                                          \
+                                                                                                                       \
+        void *da_new_items_ = realloc((da)->items, (da)->count * sizeof(*(da)->items));                                \
+                                                                                                                       \
+        if (da_new_items_ == NULL) {                                                                                   \
+            abort();                                                                                                   \
+        }                                                                                                              \
+                                                                                                                       \
+        (da)->items = da_new_items_;                                                                                   \
+        (da)->capacity = (da)->count;                                                                                  \
+    } while (0)
+
 #endif

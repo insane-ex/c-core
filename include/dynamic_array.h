@@ -105,18 +105,18 @@
         (da)->items[(da)->count++] = (item);                                                                           \
     } while (0)
 
-#define DA_APPEND_MANY(da, items, items_count)                                                                         \
+#define DA_APPEND_MANY(da, new_items, new_items_count)                                                                 \
     do {                                                                                                               \
         DA_ASSERT((da) != NULL);                                                                                       \
-        DA_ASSERT((items) != NULL && (items_count) > 0);                                                               \
+        DA_ASSERT((new_items) != NULL && (new_items_count) > 0);                                                       \
                                                                                                                        \
-        if ((da)->count + (items_count) > (da)->capacity) {                                                            \
-            DA_RESERVE((da), (da)->count + (items_count));                                                             \
+        if ((da)->count + (new_items_count) > (da)->capacity) {                                                        \
+            DA_RESERVE((da), (da)->count + (new_items_count));                                                         \
         }                                                                                                              \
                                                                                                                        \
-        memcpy((da)->items + (da)->count, (items), (items_count) * sizeof(*(items)));                                  \
+        memcpy((da)->items + (da)->count, (new_items), (new_items_count) * sizeof(*(new_items)));                      \
                                                                                                                        \
-        (da)->count += (items_count);                                                                                  \
+        (da)->count += (new_items_count);                                                                              \
     } while (0)
 
 #define DA_INSERT(da, index, item)                                                                                     \

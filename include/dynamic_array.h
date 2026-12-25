@@ -1,3 +1,25 @@
+/*
+ * dynamic_array.h - Simple type-generic dynamic array for C.
+ *
+ * Example:
+ *   typedef struct {
+ *       int *items;
+ *       size_t count;
+ *       size_t capacity;
+ *   } IntArray;
+ *
+ *   IntArray arr = {0};
+ *   DA_APPEND(&arr, 42);
+ *   DA_FREE(&arr);
+ *
+ * You can override DA_REALLOC, DA_DEALLOC, DA_ASSERT, and DA_INITIAL_CAPACITY
+ * before including this file.
+ *
+ * Notes:
+ * - Calls abort() on OOM or size_t overflow.
+ * - Growing or shrinking may reallocate `items` and invalidate element pointers.
+ * - Macro arguments may be evaluated multiple times, so avoid side effects (like `i++`).
+ */
 #ifndef DYNAMIC_ARRAY_H
 #define DYNAMIC_ARRAY_H
 

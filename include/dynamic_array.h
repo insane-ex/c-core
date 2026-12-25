@@ -1,22 +1,22 @@
 #ifndef DYNAMIC_ARRAY_H
 #define DYNAMIC_ARRAY_H
 
-#ifndef DA_REALLOC
+#include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
+
+#ifndef DA_REALLOC
 #define DA_REALLOC realloc
 #endif
 
 #ifndef DA_DEALLOC
-#include <stdlib.h>
 #define DA_DEALLOC free
 #endif
 
 #ifndef DA_ASSERT
-#include <assert.h>
 #define DA_ASSERT assert
 #endif
-
-#include <string.h>
 
 #ifndef DA_INITIAL_CAPACITY
 #define DA_INITIAL_CAPACITY 8

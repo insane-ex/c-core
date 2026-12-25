@@ -24,7 +24,7 @@
 
 #define DA_GROWTH_FACTOR 2
 
-#define DA_GROW_IMPL(da, expected_capacity)                                                                            \
+#define DA_GROW_(da, expected_capacity)                                                                                \
     do {                                                                                                               \
         DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
@@ -54,15 +54,27 @@
         }                                                                                                              \
     } while (0)
 
-#define DA_APPEND(da, item)                                                                                            \
+#define DA_RESERVE(da, expected_capacity)                                                                              \
     do {                                                                                                               \
         DA_ASSERT((da) != NULL);                                                                                       \
                                                                                                                        \
-        if ((da)->count >= (da)->capacity) {                                                                           \
-            DA_GROW_IMPL((da), (da)->count + 1);                                                                       \
+        if ((expected_capacity) > (da)->capacity) {                                                                    \
+            DA_GROW_((da), (expected_capacity));                                                                       \
+        }                                                                                                              \
+    } while (0)
+
+#define DA_SHRINK_TO_FIT(da)                                                                                           \
+    do {                                                                                                               \
+        DA_ASSERT((da) != NULL);                                                                                       \
+                                                                                                                       \
+        void *da_new_items_ = DA_REALLOC((da)->items, (da)->count * sizeof(*(da)->items));                             \
+                                                                                                                       \
+        if (da_new_items_ == NULL) {                                                                                   \
+            abort();                                                                                                   \
         }                                                                                                              \
                                                                                                                        \
-        (da)->items[(da)->count++] = (item);                                                                           \
+        (da)->items = da_new_items_;                                                                                   \
+        (da)->capacity = (da)->count;                                                                                  \
     } while (0)
 
 #define DA_FREE(da)                                                                                                    \
@@ -77,46 +89,15 @@
         }                                                                                                              \
     } while (0)
 
-#define DA_REMOVE(da, index)                                                                                           \
+#define DA_APPEND(da, item)                                                                                            \
     do {                                                                                                               \
         DA_ASSERT((da) != NULL);                                                                                       \
-        DA_ASSERT((index) < (da)->count);                                                                              \
-                                                                                                                       \
-        size_t da_elements_to_move_ = (da)->count - (index) - 1;                                                       \
-                                                                                                                       \
-        if (da_elements_to_move_ > 0) {                                                                                \
-            memmove(&(da)->items[(index)], &(da)->items[(index) + 1], da_elements_to_move_ * sizeof(*(da)->items));    \
-        }                                                                                                              \
-                                                                                                                       \
-        (da)->count--;                                                                                                 \
-    } while (0)
-
-#define DA_INSERT(da, index, item)                                                                                     \
-    do {                                                                                                               \
-        DA_ASSERT((da) != NULL);                                                                                       \
-        DA_ASSERT((index) <= (da)->count);                                                                             \
                                                                                                                        \
         if ((da)->count >= (da)->capacity) {                                                                           \
-            DA_GROW_IMPL((da), (da)->count + 1);                                                                       \
+            DA_GROW_((da), (da)->count + 1);                                                                           \
         }                                                                                                              \
                                                                                                                        \
-        size_t da_elements_to_move_ = (da)->count - (index);                                                           \
-                                                                                                                       \
-        if (da_elements_to_move_ > 0) {                                                                                \
-            memmove(&(da)->items[(index) + 1], &(da)->items[(index)], da_elements_to_move_ * sizeof(*(da)->items));    \
-        }                                                                                                              \
-                                                                                                                       \
-        (da)->items[(index)] = (item);                                                                                 \
-        (da)->count++;                                                                                                 \
-    } while (0)
-
-#define DA_RESERVE(da, expected_capacity)                                                                              \
-    do {                                                                                                               \
-        DA_ASSERT((da) != NULL);                                                                                       \
-                                                                                                                       \
-        if ((expected_capacity) > (da)->capacity) {                                                                    \
-            DA_GROW_IMPL((da), (expected_capacity));                                                                   \
-        }                                                                                                              \
+        (da)->items[(da)->count++] = (item);                                                                           \
     } while (0)
 
 #define DA_APPEND_MANY(da, items, items_count)                                                                         \
@@ -133,6 +114,39 @@
         (da)->count += (items_count);                                                                                  \
     } while (0)
 
+#define DA_INSERT(da, index, item)                                                                                     \
+    do {                                                                                                               \
+        DA_ASSERT((da) != NULL);                                                                                       \
+        DA_ASSERT((index) <= (da)->count);                                                                             \
+                                                                                                                       \
+        if ((da)->count >= (da)->capacity) {                                                                           \
+            DA_GROW_((da), (da)->count + 1);                                                                           \
+        }                                                                                                              \
+                                                                                                                       \
+        size_t da_elements_to_move_ = (da)->count - (index);                                                           \
+                                                                                                                       \
+        if (da_elements_to_move_ > 0) {                                                                                \
+            memmove(&(da)->items[(index) + 1], &(da)->items[(index)], da_elements_to_move_ * sizeof(*(da)->items));    \
+        }                                                                                                              \
+                                                                                                                       \
+        (da)->items[(index)] = (item);                                                                                 \
+        (da)->count++;                                                                                                 \
+    } while (0)
+
+#define DA_REMOVE(da, index)                                                                                           \
+    do {                                                                                                               \
+        DA_ASSERT((da) != NULL);                                                                                       \
+        DA_ASSERT((index) < (da)->count);                                                                              \
+                                                                                                                       \
+        size_t da_elements_to_move_ = (da)->count - (index) - 1;                                                       \
+                                                                                                                       \
+        if (da_elements_to_move_ > 0) {                                                                                \
+            memmove(&(da)->items[(index)], &(da)->items[(index) + 1], da_elements_to_move_ * sizeof(*(da)->items));    \
+        }                                                                                                              \
+                                                                                                                       \
+        (da)->count--;                                                                                                 \
+    } while (0)
+
 #define DA_SWAP_REMOVE(da, index)                                                                                      \
     do {                                                                                                               \
         DA_ASSERT((da) != NULL);                                                                                       \
@@ -143,19 +157,5 @@
     } while (0)
 
 #define DA_FOREACH(da, type, item) for (type *item = (da)->items; item < (da)->items + (da)->count; ++item)
-
-#define DA_SHRINK_TO_FIT(da)                                                                                           \
-    do {                                                                                                               \
-        DA_ASSERT((da) != NULL);                                                                                       \
-                                                                                                                       \
-        void *da_new_items_ = DA_REALLOC((da)->items, (da)->count * sizeof(*(da)->items));                             \
-                                                                                                                       \
-        if (da_new_items_ == NULL) {                                                                                   \
-            abort();                                                                                                   \
-        }                                                                                                              \
-                                                                                                                       \
-        (da)->items = da_new_items_;                                                                                   \
-        (da)->capacity = (da)->count;                                                                                  \
-    } while (0)
 
 #endif

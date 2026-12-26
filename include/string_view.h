@@ -23,4 +23,33 @@ static inline StringView sv_from_cstr(const char *data) {
     };
 }
 
+static inline void sv_chop_from_left(StringView *sv, size_t amount) {
+    assert(sv != NULL);
+
+    if (sv->count == 0 || amount == 0) {
+        return;
+    }
+
+    if (sv->count < amount) {
+        amount = sv->count;
+    }
+
+    sv->data += amount;
+    sv->count -= amount;
+}
+
+static inline void sv_chop_from_right(StringView *sv, size_t amount) {
+    assert(sv != NULL);
+
+    if (sv->count == 0 || amount == 0) {
+        return;
+    }
+
+    if (sv->count < amount) {
+        amount = sv->count;
+    }
+
+    sv->count -= amount;
+}
+
 #endif

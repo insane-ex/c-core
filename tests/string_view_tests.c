@@ -7,14 +7,14 @@
 static inline void test_sv_from_parts(void) {
     StringView sv = sv_from_parts("Hello, World!", 13);
 
-    assert(strcmp(sv.data, "Hello, World!") == 0);
+    assert(strncmp(sv.data, "Hello, World!", sv.count) == 0);
     assert(sv.count == 13);
 }
 
 static inline void test_sv_from_cstr(void) {
     StringView sv = sv_from_cstr("Hello, World!");
 
-    assert(strcmp(sv.data, "Hello, World!") == 0);
+    assert(strncmp(sv.data, "Hello, World!", sv.count) == 0);
     assert(sv.count == 13);
 }
 

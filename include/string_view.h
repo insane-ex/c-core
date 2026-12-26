@@ -53,6 +53,30 @@ static inline void sv_chop_right(StringView *sv, size_t amount) {
     sv->count -= amount;
 }
 
+static inline StringView sv_chop_by_delimiter(StringView *sv, const char delimiter) {
+    assert(sv != NULL);
+
+    if (sv->count == 0) {
+        return sv_from_cstr("");
+    }
+
+    size_t index = 0;
+
+    while (index < sv->count && sv->data[index] != delimiter) {
+        index++;
+    }
+
+    StringView result = sv_from_parts(sv->data, index);
+
+    if (index < sv->count) {
+        sv_chop_left(sv, index + 1);
+    } else {
+        sv_chop_left(sv, sv->count);
+    }
+
+    return result;
+}
+
 static inline void sv_trim_left(StringView *sv) {
     assert(sv != NULL);
 

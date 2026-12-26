@@ -115,6 +115,28 @@ static inline void test_sv_trim(void) {
     assert(sv.count == 13);
 }
 
+static inline void test_sv_chop_by_delimiter(void) {
+    StringView sv = sv_from_cstr("Hello, World!");
+    StringView chopped = sv_chop_by_delimiter(&sv, ',');
+
+    assert(strncmp(sv.data, " World!", sv.count) == 0);
+    assert(sv.count == 7);
+
+    assert(strncmp(chopped.data, "Hello", chopped.count) == 0);
+    assert(chopped.count == 5);
+}
+
+static inline void test_sv_chop_by_delimiter_not_found(void) {
+    StringView sv = sv_from_cstr("Hello World!");
+    StringView chopped = sv_chop_by_delimiter(&sv, ',');
+
+    assert(strncmp(sv.data, "", sv.count) == 0);
+    assert(sv.count == 0);
+
+    assert(strncmp(chopped.data, "Hello World!", chopped.count) == 0);
+    assert(chopped.count == 12);
+}
+
 int main(void) {
     test_sv_from_parts();
     test_sv_from_cstr();
@@ -129,6 +151,8 @@ int main(void) {
     test_sv_trim_left();
     test_sv_trim_right();
     test_sv_trim();
+    test_sv_chop_by_delimiter();
+    test_sv_chop_by_delimiter_not_found();
 
     printf("[DEBUG] All 'string_view.h' tests passed!\n");
 

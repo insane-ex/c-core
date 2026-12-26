@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <string.h>
+#include <ctype.h>
 
 typedef struct {
     const char *data;
@@ -50,6 +51,41 @@ static inline void sv_chop_from_right(StringView *sv, size_t amount) {
     }
 
     sv->count -= amount;
+}
+
+static inline void sv_trim_from_left(StringView *sv) {
+    assert(sv != NULL);
+
+    if (sv->count == 0) {
+        return;
+    }
+
+    while (sv->count > 0 && isspace((unsigned char)sv->data[0])) {
+        sv_chop_from_left(sv, 1);
+    }
+}
+
+static inline void sv_trim_from_right(StringView *sv) {
+    assert(sv != NULL);
+
+    if (sv->count == 0) {
+        return;
+    }
+
+    while (sv->count > 0 && isspace((unsigned char)sv->data[sv->count - 1])) {
+        sv_chop_from_right(sv, 1);
+    }
+}
+
+static inline void sv_trim(StringView *sv) {
+    assert(sv != NULL);
+
+    if (sv->count == 0) {
+        return;
+    }
+
+    sv_trim_from_left(sv);
+    sv_trim_from_right(sv);
 }
 
 #endif

@@ -137,6 +137,44 @@ static inline void test_sv_chop_by_delimiter_not_found(void) {
     assert(chopped.count == 12);
 }
 
+static inline void test_sv_equals_returns_true(void) {
+    StringView left = sv_from_cstr("Hello, World!");
+    StringView right = sv_from_cstr("Hello, World!");
+
+    assert(sv_equals(left, right));
+}
+
+static inline void test_sv_equals_returns_false(void) {
+    StringView left = sv_from_cstr("Hello, World!");
+    StringView right = sv_from_cstr("Hello World!");
+
+    assert(!sv_equals(left, right));
+}
+
+static inline void test_sv_starts_with_returns_true(void) {
+    StringView sv = sv_from_cstr("Hello World!");
+
+    assert(sv_starts_with(sv, "Hello"));
+}
+
+static inline void test_sv_starts_with_returns_false(void) {
+    StringView sv = sv_from_cstr("Hello World!");
+
+    assert(!sv_starts_with(sv, "Hello,"));
+}
+
+static inline void test_sv_ends_with_returns_true(void) {
+    StringView sv = sv_from_cstr("Hello World!");
+
+    assert(sv_ends_with(sv, "!"));
+}
+
+static inline void test_sv_ends_with_returns_false(void) {
+    StringView sv = sv_from_cstr("Hello World!");
+
+    assert(!sv_ends_with(sv, "@"));
+}
+
 int main(void) {
     test_sv_from_parts();
     test_sv_from_cstr();
@@ -153,6 +191,12 @@ int main(void) {
     test_sv_trim();
     test_sv_chop_by_delimiter();
     test_sv_chop_by_delimiter_not_found();
+    test_sv_starts_with_returns_true();
+    test_sv_starts_with_returns_false();
+    test_sv_ends_with_returns_true();
+    test_sv_ends_with_returns_false();
+    test_sv_equals_returns_true();
+    test_sv_equals_returns_false();
 
     printf("[DEBUG] All 'string_view.h' tests passed!\n");
 

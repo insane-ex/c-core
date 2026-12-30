@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdbool.h>
 
 typedef struct {
     const char *data;
@@ -110,6 +111,34 @@ static inline void sv_trim(StringView *sv) {
 
     sv_trim_left(sv);
     sv_trim_right(sv);
+}
+
+static inline bool sv_equals(StringView left, StringView right) {
+    if (left.count != right.count) {
+        return false;
+    }
+
+    if (left.count == 0) {
+        return true;
+    }
+
+    return memcmp(left.data, right.data, left.count) == 0;
+}
+
+static inline bool sv_starts_with(const StringView sv, const char *preffix) {
+    if (sv.count == 0 || strlen(preffix) == 0) {
+        return false;
+    }
+
+    return memcmp(sv.data, preffix, strlen(preffix)) == 0;
+}
+
+static inline bool sv_ends_with(const StringView sv, const char *suffix) {
+    if (sv.count == 0 || strlen(suffix) == 0) {
+        return false;
+    }
+
+    return memcmp(sv.data + (sv.count - strlen(suffix)), suffix, strlen(suffix)) == 0;
 }
 
 #endif
